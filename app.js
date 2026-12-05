@@ -135,48 +135,6 @@ function setupMobileNavigation() {
   });
 }
 
-function setupTextSizeControl() {
-  const levels = [100, 125, 150, 175, 200];
-  const decreaseButton = document.querySelector("#font-decrease");
-  const increaseButton = document.querySelector("#font-increase");
-  const sizeValue = document.querySelector("#font-size-value");
-  let currentLevel = 100;
-
-  function setFontSize(level, save = false) {
-    currentLevel = levels.includes(level) ? level : 100;
-    document.documentElement.classList.remove(
-      ...levels.map((item) => `text-scale-${item}`),
-    );
-    document.documentElement.classList.add(`text-scale-${currentLevel}`);
-    sizeValue.textContent = `${currentLevel}%`;
-    decreaseButton.disabled = currentLevel === levels[0];
-    increaseButton.disabled = currentLevel === levels[levels.length - 1];
-
-    if (save) {
-      try {
-        localStorage.setItem("neto-font-scale", String(currentLevel));
-      } catch {}
-    }
-  }
-
-  try {
-    const savedLevel = Number(localStorage.getItem("neto-font-scale"));
-    const legacyLevel = localStorage.getItem("neto-font") === "large" ? 125 : 100;
-    setFontSize(levels.includes(savedLevel) ? savedLevel : legacyLevel);
-  } catch {
-    setFontSize(100);
-  }
-
-  decreaseButton.addEventListener("click", () => {
-    const index = levels.indexOf(currentLevel);
-    setFontSize(levels[Math.max(0, index - 1)], true);
-  });
-  increaseButton.addEventListener("click", () => {
-    const index = levels.indexOf(currentLevel);
-    setFontSize(levels[Math.min(levels.length - 1, index + 1)], true);
-  });
-}
-
 function setupContactLinks() {
   const contactLinks = document.querySelectorAll("[data-contact]");
 
@@ -252,7 +210,6 @@ function setCurrentYear() {
 renderServices();
 renderFaqs();
 setupMobileNavigation();
-setupTextSizeControl();
 setupContactLinks();
 setupRevealAnimations();
 setupFloatingContactVisibility();
