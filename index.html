@@ -79,6 +79,10 @@
           ><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a>
         </div>
         <div class="tools">
+          <div class="zoom-controls" role="group" aria-label="Ajustar tamanho do texto">
+            <button id="font-decrease" type="button" aria-label="Diminuir tamanho do texto">A−</button>
+            <button id="font-increase" type="button" aria-label="Aumentar tamanho do texto">A+</button>
+          </div>
           <a
             class="btn small"
             data-contact="Olá! Gostaria de conhecer o Neto Digital."
@@ -357,5 +361,28 @@
       aria-label="Falar com Neto Digital"
       >☏ <span>Preciso de ajuda</span></a
     >
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+      new window.VLibras.Widget({
+        rootPath: "https://vlibras.gov.br/app",
+        position: "R",
+      });
+      const positionVLibrasButton = () => {
+        const button = window.VLibrasWidget?.initBtn;
+        const container = button?.parentElement;
+        if (!container) return false;
+
+        container.style.top = "auto";
+        container.style.bottom = "max(20px, env(safe-area-inset-bottom))";
+        return true;
+      };
+
+      if (!positionVLibrasButton()) {
+        const positionCheck = window.setInterval(() => {
+          if (positionVLibrasButton()) window.clearInterval(positionCheck);
+        }, 100);
+        window.setTimeout(() => window.clearInterval(positionCheck), 5000);
+      }
+    </script>
   </body>
 </html>

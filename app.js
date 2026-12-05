@@ -135,6 +135,50 @@ function setupMobileNavigation() {
   });
 }
 
+function setupTextZoom() {
+  const levels = [100, 110, 120, 130, 140, 150];
+  const decreaseButton = document.querySelector("#font-decrease");
+  const increaseButton = document.querySelector("#font-increase");
+  let currentLevel = 100;
+
+  function setLevel(level, save = false) {
+    currentLevel = level;
+    document.documentElement.style.fontSize = `${level}%`;
+    decreaseButton.disabled = currentLevel === levels[0];
+    increaseButton.disabled = currentLevel === levels[levels.length - 1];
+    decreaseButton.setAttribute(
+      "aria-label",
+      `Diminuir tamanho do texto (atual: ${currentLevel}%)`,
+    );
+    increaseButton.setAttribute(
+      "aria-label",
+      `Aumentar tamanho do texto (atual: ${currentLevel}%)`,
+    );
+
+    if (save) {
+      try {
+        localStorage.setItem("neto-font-scale", String(currentLevel));
+      } catch {}
+    }
+  }
+
+  try {
+    const savedLevel = Number(localStorage.getItem("neto-font-scale"));
+    setLevel(levels.includes(savedLevel) ? savedLevel : 100);
+  } catch {
+    setLevel(100);
+  }
+
+  decreaseButton.addEventListener("click", () => {
+    const index = levels.indexOf(currentLevel);
+    setLevel(levels[Math.max(0, index - 1)], true);
+  });
+  increaseButton.addEventListener("click", () => {
+    const index = levels.indexOf(currentLevel);
+    setLevel(levels[Math.min(levels.length - 1, index + 1)], true);
+  });
+}
+
 function setupContactLinks() {
   const contactLinks = document.querySelectorAll("[data-contact]");
 
@@ -210,6 +254,7 @@ function setCurrentYear() {
 renderServices();
 renderFaqs();
 setupMobileNavigation();
+setupTextZoom();
 setupContactLinks();
 setupRevealAnimations();
 setupFloatingContactVisibility();
