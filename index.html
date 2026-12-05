@@ -65,13 +65,13 @@
   <body>
     <a class="skip" href="#inicio">Ir ao conteúdo</a>
     <header>
-      <nav class="wrap nav">
+      <nav class="wrap nav" aria-label="Navegação principal">
         <a class="brand" href="#inicio"
           ><img src="simbolo.webp" alt="" width="46" height="58" /><span
             >Neto<span class="blue">Digital</span
             ><small>SUPORTE DIGITAL 60+</small></span
           ></a
-        ><button class="menu" aria-expanded="false" aria-controls="links">
+        ><button class="menu" type="button" aria-expanded="false" aria-controls="links">
           ☰ Menu
         </button>
         <div class="links" id="links">
@@ -79,9 +79,12 @@
           ><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a>
         </div>
         <div class="tools">
-          <button id="font" aria-pressed="false" title="Aumentar texto">
-            A+</button
-          ><a
+          <div class="font-controls" role="group" aria-label="Tamanho do texto">
+            <button id="font-decrease" type="button" aria-label="Diminuir tamanho do texto">A−</button>
+            <span id="font-size-value" aria-live="polite" aria-atomic="true">100%</span>
+            <button id="font-increase" type="button" aria-label="Aumentar tamanho do texto">A+</button>
+          </div>
+          <a
             class="btn small"
             data-contact="Olá! Gostaria de conhecer o Neto Digital."
             href="#contato"

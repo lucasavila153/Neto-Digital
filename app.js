@@ -136,25 +136,44 @@ function setupMobileNavigation() {
 }
 
 function setupTextSizeControl() {
-  const fontButton = document.querySelector("#font");
+  const levels = [100, 125, 150, 175, 200];
+  const decreaseButton = document.querySelector("#font-decrease");
+  const increaseButton = document.querySelector("#font-increase");
+  const sizeValue = document.querySelector("#font-size-value");
+  let currentLevel = 100;
 
-  function setFontSize(isLarge) {
-    document.body.classList.toggle("large", isLarge);
-    fontButton.setAttribute("aria-pressed", String(isLarge));
-    fontButton.textContent = isLarge ? "A−" : "A+";
+  function setFontSize(level, save = false) {
+    currentLevel = levels.includes(level) ? level : 100;
+    document.documentElement.classList.remove(
+      ...levels.map((item) => `text-scale-${item}`),
+    );
+    document.documentElement.classList.add(`text-scale-${currentLevel}`);
+    sizeValue.textContent = `${currentLevel}%`;
+    decreaseButton.disabled = currentLevel === levels[0];
+    increaseButton.disabled = currentLevel === levels[levels.length - 1];
+
+    if (save) {
+      try {
+        localStorage.setItem("neto-font-scale", String(currentLevel));
+      } catch {}
+    }
   }
 
   try {
-    setFontSize(localStorage.getItem("neto-font") === "large");
-  } catch {}
+    const savedLevel = Number(localStorage.getItem("neto-font-scale"));
+    const legacyLevel = localStorage.getItem("neto-font") === "large" ? 125 : 100;
+    setFontSize(levels.includes(savedLevel) ? savedLevel : legacyLevel);
+  } catch {
+    setFontSize(100);
+  }
 
-  fontButton.addEventListener("click", () => {
-    const isLarge = !document.body.classList.contains("large");
-    setFontSize(isLarge);
-
-    try {
-      localStorage.setItem("neto-font", isLarge ? "large" : "normal");
-    } catch {}
+  decreaseButton.addEventListener("click", () => {
+    const index = levels.indexOf(currentLevel);
+    setFontSize(levels[Math.max(0, index - 1)], true);
+  });
+  increaseButton.addEventListener("click", () => {
+    const index = levels.indexOf(currentLevel);
+    setFontSize(levels[Math.min(levels.length - 1, index + 1)], true);
   });
 }
 
@@ -204,6 +223,28 @@ function setupRevealAnimations() {
   });
 }
 
+function setupFloatingContactVisibility() {
+  const floatingContact = document.querySelector(".floating-contact");
+  const sections = [
+    document.querySelector(".hero"),
+    document.querySelector("#contato"),
+    document.querySelector("footer"),
+  ];
+
+  if (!("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver(() => {
+    const overlapsContactActions = sections.some((section) => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top < window.innerHeight && bounds.bottom > 0;
+    });
+
+    floatingContact.classList.toggle("is-hidden", overlapsContactActions);
+  });
+
+  sections.forEach((section) => observer.observe(section));
+}
+
 function setCurrentYear() {
   document.querySelector("#year").textContent = new Date().getFullYear();
 }
@@ -214,4 +255,5 @@ setupMobileNavigation();
 setupTextSizeControl();
 setupContactLinks();
 setupRevealAnimations();
+setupFloatingContactVisibility();
 setCurrentYear();
