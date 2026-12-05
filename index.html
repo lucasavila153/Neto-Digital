@@ -372,10 +372,39 @@
         const container = button?.parentElement;
         if (!container) return false;
 
-        container.style.top = "auto";
-        container.style.bottom = "max(20px, env(safe-area-inset-bottom))";
+        container.style.right = "auto";
+        if (window.matchMedia("(max-width: 1000px)").matches) {
+          const controls = document.querySelector(".zoom-controls");
+          const bounds = controls?.getBoundingClientRect();
+          if (!bounds) return false;
+
+          container.style.top = `${bounds.top + (bounds.height - 40) / 2}px`;
+          container.style.bottom = "auto";
+          container.style.left = `${Math.max(8, (bounds.left - 40) / 2)}px`;
+          container.style.transform = "none";
+        } else {
+          container.style.top = "auto";
+          container.style.left = "50%";
+          container.style.bottom = "max(20px, env(safe-area-inset-bottom))";
+          container.style.transform = "translateX(-50%)";
+        }
         return true;
       };
+
+      window.addEventListener("resize", () => {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(positionVLibrasButton);
+        });
+      });
+      document.querySelector(".zoom-controls")?.addEventListener("click", () => {
+        window.requestAnimationFrame(positionVLibrasButton);
+      });
+      if ("ResizeObserver" in window) {
+        const zoomControls = document.querySelector(".zoom-controls");
+        if (zoomControls) {
+          new ResizeObserver(positionVLibrasButton).observe(zoomControls);
+        }
+      }
 
       if (!positionVLibrasButton()) {
         const positionCheck = window.setInterval(() => {
@@ -383,6 +412,47 @@
         }, 100);
         window.setTimeout(() => window.clearInterval(positionCheck), 5000);
       }
+
+      const fixVLibrasMobileHeader = () => {
+        const widgetRoot = document.querySelector("#vlibras-app-root")?.shadowRoot;
+        if (!widgetRoot || widgetRoot.querySelector("#neto-vlibras-mobile-header-fix")) {
+          return false;
+        }
+
+        const mobileHeaderFix = document.createElement("style");
+        mobileHeaderFix.id = "neto-vlibras-mobile-header-fix";
+        mobileHeaderFix.textContent = `
+          @media (max-width: 700px) {
+            #vlibras-app .h-4.w-full {
+              display: none !important;
+            }
+          }
+        `;
+        widgetRoot.append(mobileHeaderFix);
+        return true;
+      };
+
+      const attachVLibrasHeaderFix = () => {
+        const button = window.VLibrasWidget?.initBtn;
+        if (!button || button.dataset.netHeaderFixAttached) return Boolean(button);
+
+        button.dataset.netHeaderFixAttached = "true";
+        button.addEventListener("click", () => {
+          let attempts = 0;
+          const headerFixCheck = window.setInterval(() => {
+            attempts += 1;
+            if (fixVLibrasMobileHeader() || attempts >= 30) {
+              window.clearInterval(headerFixCheck);
+            }
+          }, 100);
+        });
+        return true;
+      };
+
+      const headerFixSetup = window.setInterval(() => {
+        if (attachVLibrasHeaderFix()) window.clearInterval(headerFixSetup);
+      }, 100);
+      window.setTimeout(() => window.clearInterval(headerFixSetup), 5000);
     </script>
   </body>
 </html>
